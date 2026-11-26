@@ -1,0 +1,43 @@
+# ---- confidential: never commit models, data, docs, api collections (standing rule) ----
+# model artefacts
+finalised_models_v1/
+*.cbm
+*.pkl
+*.joblib
+*.pt
+*.onnx
+
+# datasets / exports (borrower PII)
+training_data/
+sample_data/
+data/
+*.parquet
+*.csv
+*.xlsx
+
+# local scoring store
+field_visit_service/data/
+scores/
+runs.json
+
+# docs / decks / api collections
+*.docx
+*.pptx
+*.pdf
+demo/*.postman_collection.json
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

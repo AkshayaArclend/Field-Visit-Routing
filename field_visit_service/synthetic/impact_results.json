@@ -1,0 +1,53 @@
+{
+  "note": "SYNTHETIC outcomes - proves the machinery; real lift needs real data.",
+  "targeting": {
+    "overall_recovery_rate": 0.414,
+    "recovery_rate_objective": {
+      "rank_by": "recovery_probability",
+      "prob_selected_rate": 0.422,
+      "random_selected_rate": 0.411,
+      "uplift_pct": 2.6,
+      "top_decile_lift": 1.28,
+      "decile_lifts": [
+        1.28,
+        1.25,
+        1.22,
+        1.18,
+        1.16,
+        1.05,
+        0.94,
+        0.78,
+        0.61,
+        0.53
+      ]
+    },
+    "rupees_objective": {
+      "rank_by": "ecv",
+      "ecv_selected_rupees": 13187934.0,
+      "random_selected_rupees": 13104754.0,
+      "uplift_pct": 0.6,
+      "top_decile_lift": 1.04,
+      "decile_lifts": [
+        1.04,
+        0.91,
+        0.94,
+        0.92,
+        0.91,
+        1.18,
+        1.07,
+        1.13,
+        1.02,
+        0.87
+      ]
+    },
+    "note": "ECV ranks by rupees-at-stake x odds, so it deliberately favours big-ticket, lower-odds NPA cases - great for rupees, not for raw recovery rate. Rank by probability when the goal is 'who pays', by ECV when it is 'how much'."
+  },
+  "routing": {
+    "territories_compared": 150,
+    "model_travel_min": 9009,
+    "naive_travel_min": 16223,
+    "travel_saved_pct": 44.5
+  },
+  "cases_scored": 6283,
+  "cases_in_plan": 5556
+}

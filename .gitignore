@@ -1,0 +1,70 @@
+# ============================================================================
+# Field-Visit Routing & Recovery (Model 4, F19) — repository ignore rules
+# Keep: source code, config, SQL, Docker, demo scripts, markdown docs/model-cards.
+# Ignore: office docs, decks, ALL data, trained-model weights, geo gazetteers,
+#         Valhalla tiles/PBF, real tag/bridge exports, outputs, and secrets.
+# ============================================================================
+
+# --- Office documents & decks ---
+*.docx
+*.doc
+*.pptx
+*.ppt
+*.xlsx
+*.xls
+*.pdf
+
+# --- Data (never commit datasets / source tables / borrower records) ---
+*.parquet
+*.csv
+*.tsv
+*.feather
+*.sql
+field_visit_service/training_data/
+field_visit_service/sample_data/
+field_visit_service/data/
+# real field-visit tag + bridge exports (contain real loan/collector records)
+field_visit_service/real_labels/*.xlsx
+field_visit_service/real_labels/*.sql
+field_visit_service/real_labels/*.parquet
+field_visit_service/real_labels/*.json
+
+# --- Geo gazetteers (large, regenerable from GeoNames) ---
+field_visit_service/geo/*.parquet
+
+# --- Valhalla engine: PBF + built tiles (hundreds of MB, rebuilt from OSM) ---
+field_visit_service/valhalla/
+
+# --- Trained model weights / artifacts ---
+*.cbm
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.bin
+*.onnx
+*.h5
+*.safetensors
+*.npy
+
+# --- Result docs package (generated; large binaries) ---
+result_docs/
+Result Docs/
+result docs/
+
+# --- Test payloads / scratch ---
+body.json
+
+# --- Caches / outputs ---
+__pycache__/
+*.pyc
+catboost_info/
+.ipynb_checkpoints/
+*.log
+
+# --- Secrets / env ---
+.env
+*.env
+.env.*
+secrets.*
+*credentials*

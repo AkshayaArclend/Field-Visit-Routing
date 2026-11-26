@@ -1,0 +1,30 @@
+# Self-contained DEMO (Postman) - serves the baked parquet run in ./data, no database.
+#   docker compose -f docker-compose.demo.yml up --build
+#   then set base = http://localhost:8111 in Postman.
+services:
+  visit-plan-service-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: visit-plan-service:demo
+    container_name: visit-plan-service-demo
+    ports:
+      - "8111:8111"
+    environment:
+      - MODEL4_STORE=parquet
+      - MODEL4_STORE_ROOT=/app/data
+      - MODEL4_PORT=8111
+      - MODEL4_STALE_HOURS=100000
+      # production recovery model (47-feature point-in-time CatBoost, AUC 0.851); the
+      # PIT feature feed is baked into the image, so it runs offline. Scorecard stays the
+      # automatic fallback for ad-hoc cases with no Model-1 feed.
+      - MODEL4_SCORER=pointintime
+    volumes:
+      - ./data:/app/data:ro
+    restart: "on-failure:3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8111/health').status==200 else 1)"]
+      interval: 30s
+      timeout: 15s
+      start_period: 45s
+      retries: 5

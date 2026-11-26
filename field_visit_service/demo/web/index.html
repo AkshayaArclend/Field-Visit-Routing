@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model 4 — Field Visit Demo</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --surface:#fff; --surface2:#eef2f8; --fg:#182230; --muted:#5a6676;
+    --line:#e2e8f1; --accent:#0e7490; --amber:#b45309; --good:#157f3b; --warn:#b4530a; --crit:#b42318;
+    --hi:#15803d; --md:#b45309; --lo:#64748b;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0d1218;--surface:#151c25;--surface2:#1b2430;--fg:#e7edf5;--muted:#95a3b6;--line:#26323f;
+    --accent:#2dd4bf;--amber:#f59e0b;--good:#51d98a;--hi:#51d98a;--md:#fbbf24;--lo:#94a3b8;color-scheme:dark;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 60px}
+  header{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface));
+    border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1120px;margin:0 auto;padding:20px 18px 16px}
+  h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}
+  .eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font-size:.74rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;color:var(--muted)}
+  .chip b{color:var(--fg)}
+  .tabs{display:flex;gap:6px;margin:18px 0 20px;flex-wrap:wrap}
+  .tab{padding:8px 15px;border:1px solid var(--line);background:var(--surface);border-radius:9px;cursor:pointer;font-size:.9rem;color:var(--muted);font-weight:600}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .grid{display:grid;gap:12px}
+  label{display:block;font-size:.73rem;color:var(--muted);margin-bottom:3px;font-weight:600}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:.88rem;font-family:inherit}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:.92rem;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px}
+  .pill.High{background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hi)}
+  .pill.Medium{background:color-mix(in srgb,var(--md) 18%,transparent);color:var(--md)}
+  .pill.Low{background:color-mix(in srgb,var(--lo) 20%,transparent);color:var(--lo)}
+  .big{font-size:2.2rem;font-weight:700;letter-spacing:-.02em}
+  .muted{color:var(--muted)}
+  .mono{font-family:"Consolas",ui-monospace,monospace}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface2)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
+  .reason{display:grid;grid-template-columns:150px 1fr 72px;gap:10px;align-items:center;font-size:.82rem;margin:6px 0}
+  .rbar{height:11px;background:var(--surface2);border-radius:6px;overflow:hidden}
+  .rbar span{display:block;height:100%;border-radius:6px}
+  .up{color:var(--good)} .down{color:var(--crit)}
+  .note{font-size:.8rem;color:var(--muted);margin-top:8px}
+  .err{color:var(--crit);font-size:.85rem;margin-top:10px}
+  .seqnum{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--amber);color:#fff;font-weight:700;font-size:.78rem}
+  .x{cursor:pointer;color:var(--crit);font-weight:700;border:none;background:none;font-size:1rem}
+  h3{margin:0 0 4px;font-size:1.02rem}
+  .sub{color:var(--muted);font-size:.86rem;margin:0 0 14px}
+  @media(max-width:640px){.reason{grid-template-columns:110px 1fr 50px}}
+  .mapwrap{position:relative;margin-top:14px}
+  .mapbox{height:400px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+  .maptag{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:4px 11px;font-size:.74rem;color:var(--fg);box-shadow:0 1px 5px rgba(0,0,0,.18)}
+  .maplibregl-map{background:var(--surface2)}
+  .m4-pin{background:#b45309;color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700;font-size:13px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="eyebrow">Feature 19 · visit-plan-service :8111 · recovery model: point-in-time, 47-feature bureau-free (CV AUC 0.851)</div>
+  <h1>Model 4 — Field Visit Routing</h1>
+  <div class="chips" id="chips"><span class="chip muted">loading portfolio…</span></div>
+</div></header>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect} = React;
+const API = "/api/ai/visit-plans";
+async function api(path, opts){
+  const r = await fetch(API+path, opts);
+  const t = await r.text();
+  let j; try{ j=JSON.parse(t); }catch(e){ j={error:t}; }
+  if(!r.ok) throw new Error(j.detail || j.error || ("HTTP "+r.status));
+  return j;
+}
+const rupee = n => "₹"+Math.round(n||0).toLocaleString("en-IN");
+const pct = n => (100*(n||0)).toFixed(1)+"%";
+
+// Decode a Valhalla-encoded polyline (precision 6) -> [[lng,lat], ...] for MapLibre.
+function decodePolyline(str){
+  let index=0,lat=0,lng=0,out=[],b,shift,result,factor=1e6;
+  while(index<str.length){
+    shift=0;result=0; do{b=str.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20);
+    lat+=(result&1)?~(result>>1):(result>>1);
+    shift=0;result=0; do{b=str.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20);
+    lng+=(result&1)?~(result>>1):(result>>1);
+    out.push([lng/factor,lat/factor]);
+  }
+  return out;
+}
+
+// MapLibre GL JS map (Esri raster tiles). Markers at stops; the line follows ACTUAL ROADS when
+// Valhalla (/valhalla/route) answers, else a straight dashed line. Note: MapLibre uses [lng,lat].
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+// Fan out stops that resolve to the SAME coordinate (e.g. many customers in one pincode centroid),
+// so all markers are visible instead of stacking into one. Points at distinct coords are untouched.
+function spreadDup(points){
+  const g={}; points.forEach(p=>{ const k=(+p.lat).toFixed(4)+","+(+p.lon).toFixed(4); (g[k]=g[k]||[]).push(p); });
+  const out=[];
+  Object.values(g).forEach(arr=>{
+    if(arr.length===1){ out.push({...arr[0]}); return; }
+    const R=0.006/Math.max(1,Math.sqrt(arr.length));   // ~small ring, tighter for big clusters
+    arr.forEach((p,i)=>{ const a=2*Math.PI*i/arr.length;
+      out.push({...p, lat:(+p.lat)+R*arr.length*0.5*Math.cos(a), lon:(+p.lon)+R*arr.length*0.5*Math.sin(a), approx:true}); });
+  });
+  return out.sort((a,b)=>a.seq-b.seq);
+}
+function RouteMap({points}){
+  const ref=React.useRef(null), map=React.useRef(null), marks=React.useRef([]);
+  const [road,setRoad]=React.useState(null);     // {line:[[lng,lat]...], via:"road"|"straight"}
+  const sorted=spreadDup((points||[]).filter(p=>p.lat!=null && p.lon!=null).sort((a,b)=>a.seq-b.seq));
+  const key=sorted.map(p=>p.lat+","+p.lon).join("|");
+
+  // ask Valhalla for the road geometry — LEG BY LEG, so one unroutable gap (a village centroid
+  // across an unbridged river) doesn't kill the whole line. radius=3000m snaps a centroid that sits
+  // off the road to the nearest road. Each leg draws roads where a path exists, straight otherwise.
+  useEffect(()=>{
+    if(sorted.length<2){ setRoad(null); return; }
+    let ok=true;
+    const TO=(ms)=>{ try{return AbortSignal.timeout(ms);}catch(e){return undefined;} };
+    (async()=>{
+      // one quick check: is the self-hosted Valhalla reachable? if not (geo laptop asleep), skip it
+      // entirely and use the public OSRM road geometry for every leg - fast, no 40s per-leg hangs.
+      let useVal=false;
+      try{ const s=await fetch("/valhalla/status",{signal:TO(2500)}); useVal=s.ok; }catch(e){ useVal=false; }
+      let coords=[], anyRoad=false, allRoad=true;
+      for(let i=0;i<sorted.length-1;i++){
+        const a=sorted[i], b=sorted[i+1]; let drawn=false;
+        if(useVal){ try{
+          const r=await fetch("/valhalla/route",{method:"POST",headers:{"Content-Type":"application/json"},signal:TO(6000),
+            body:JSON.stringify({locations:[{lat:a.lat,lon:a.lon,radius:3000},{lat:b.lat,lon:b.lon,radius:3000}],costing:"motor_scooter",units:"km"})});
+          const d=await r.json();
+          if(d && d.trip && d.trip.legs && d.trip.legs.length){
+            let c=[]; d.trip.legs.forEach(l=>{ c=c.concat(decodePolyline(l.shape)); });
+            if(c.length){ coords=coords.concat(c); anyRoad=true; drawn=true; }
+          }
+        }catch(e){} }
+        if(!drawn){ try{   // OSRM public road geometry (coords only, no PII)
+          const o=await fetch(`/osrm/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`,{signal:TO(8000)});
+          const od=await o.json();
+          const g=od && od.routes && od.routes[0] && od.routes[0].geometry && od.routes[0].geometry.coordinates;
+          if(g && g.length){ coords=coords.concat(g); anyRoad=true; drawn=true; }
+        }catch(e){} }
+        if(!drawn){ coords.push([a.lon,a.lat],[b.lon,b.lat]); allRoad=false; }
+      }
+      if(ok) setRoad({line:coords, via: anyRoad?(allRoad?"road":"mixed"):"straight"});
+    })();
+    return ()=>{ ok=false; };
+  },[key]);
+
+  useEffect(()=>{
+    if(!ref.current || typeof maplibregl==="undefined" || !sorted.length) return;
+    const markerCoords=sorted.map(p=>[p.lon,p.lat]);
+    const line=(road&&road.line)?road.line:markerCoords;
+    const isRoad=road&&road.via!=="straight";
+    const draw=()=>{
+      const m=map.current;
+      const geo={type:"Feature",geometry:{type:"LineString",coordinates:line}};
+      if(m.getSource("route")) m.getSource("route").setData(geo);
+      else m.addSource("route",{type:"geojson",data:geo});
+      if(!m.getLayer("route")) m.addLayer({id:"route",type:"line",source:"route",
+        layout:{"line-join":"round","line-cap":"round"},
+        paint:{"line-color":"#0e7490","line-width":4}});
+      m.setPaintProperty("route","line-dasharray",isRoad?[1,0]:[2,2]);  // solid for road, dashed for straight
+      marks.current.forEach(x=>x.remove()); marks.current=[];
+      sorted.forEach(p=>{
+        const el=document.createElement("div"); el.className="m4-pin"; el.textContent=p.seq;
+        marks.current.push(new maplibregl.Marker({element:el}).setLngLat([p.lon,p.lat])
+          .setPopup(new maplibregl.Popup({offset:16}).setHTML(`<b>Stop ${p.seq} — ${p.label||""}</b><br>${p.sub||""}`)).addTo(m));
+      });
+      if(markerCoords.length===1){ m.setCenter(markerCoords[0]); m.setZoom(12); }
+      else { const b=markerCoords.reduce((bb,c)=>bb.extend(c), new maplibregl.LngLatBounds(markerCoords[0],markerCoords[0]));
+        m.fitBounds(b,{padding:55,maxZoom:14,duration:0}); }
+    };
+    if(!map.current){
+      map.current=new maplibregl.Map({container:ref.current, center:markerCoords[0], zoom:10,
+        attributionControl:{compact:true},
+        style:{version:8, sources:{esri:{type:"raster",tiles:[ESRI],tileSize:256,attribution:"Tiles © Esri"}},
+          layers:[{id:"esri",type:"raster",source:"esri"}]}});
+      map.current.addControl(new maplibregl.NavigationControl(),"top-left");
+      map.current.on("load",draw);
+    } else if(map.current.isStyleLoaded()){ draw(); }
+    else { map.current.once("load",draw); }
+  },[key,road]);
+  return <div className="mapwrap"><div ref={ref} className="mapbox"></div>
+    {road && <div className="maptag">{road.via==="road"?"● route follows roads (Valhalla)":road.via==="mixed"?"● roads where connected · straight across a river/gap":"– straight line (no road path)"}</div>}</div>;
+}
+
+function Chips(){
+  const [s,setS]=useState(null),[e,setE]=useState(null);
+  useEffect(()=>{ api("/summary").then(setS).catch(x=>setE(x.message)); },[]);
+  const el=document.getElementById("chips");
+  useEffect(()=>{
+    if(!el) return;
+    if(e){ el.innerHTML='<span class="chip" style="color:var(--crit)">API not reachable — start the service on :8111</span>'; return; }
+    if(!s){ return; }
+    el.innerHTML =
+      `<span class="chip"><b>${s.total_cases}</b> scored</span>`+
+      `<span class="chip"><b>${s.cases_in_plan}</b> in plan</span>`+
+      `<span class="chip"><b>${s.territories}</b> territories</span>`+
+      `<span class="chip">plan value <b>${rupee(s.planned_expected_recovery)}</b></span>`+
+      `<span class="chip">High <b>${s.by_band?.High||0}</b> · Med <b>${s.by_band?.Medium||0}</b> · Low <b>${s.by_band?.Low||0}</b></span>`;
+  },[s,e]);
+  return null;
+}
+
+const NUM = new Set(["dpd_est_max","days_since_last_payment","emi_total","arrears_est","total_outstanding",
+  "principal_outstanding","penalty_outstanding","promises_made","promises_kept","promise_kept_rate",
+  "is_npa","customers_at_same_address","m1_amount_at_risk","geo_uncertainty_km"]);
+function coerce(obj){ const o={}; for(const k in obj){ let v=obj[k]; if(v==="") continue;
+  o[k]= NUM.has(k)? Number(v): v; } return o; }
+
+const F = (label,key,ph)=>({label,key,ph});
+const ONE_FIELDS = [
+  F("Customer ID (real = point-in-time model)","customer_id"),
+  F("Name","customer_name"),F("Mobile","mobile"),
+  F("Address","address_raw"),F("State","state"),F("District","district"),F("Pincode","pin"),
+  F("DPD bucket","dpd_bucket_est"),F("DPD max","dpd_est_max"),F("Days since payment","days_since_last_payment"),
+  F("Is NPA (0/1)","is_npa"),F("EMI","emi_total"),F("Arrears","arrears_est"),
+  F("Total outstanding","total_outstanding"),F("Principal outstanding","principal_outstanding"),
+  F("Penalty outstanding","penalty_outstanding"),F("Promises made","promises_made"),
+  F("Promise-kept rate","promise_kept_rate"),F("M1 amount at risk","m1_amount_at_risk"),
+];
+// a REAL book customer (in the point-in-time feed): sending the customer_id makes the service pull
+// their Model-1 features and score with the 0.851 model (47 features, bureau-free). Clear the ID to score an ad-hoc customer
+// (scorecard fallback). Operational fields (name/address/pin) are context; they don't affect the score.
+const LAKSHMI = {customer_id:"61904",customer_name:"Pappu Kumar",mobile:"9773473196",
+  address_raw:"S/o Bhadai majhi, Jalalpur aphar, Saran, Bihar 841402",
+  state:"Bihar",district:"Saran",pin:"841402",dpd_bucket_est:"90+",dpd_est_max:"120",
+  days_since_last_payment:"95",is_npa:"1",emi_total:"7263",arrears_est:"16398",total_outstanding:"92389",
+  principal_outstanding:"77463",penalty_outstanding:"2249",promises_made:"1",promise_kept_rate:"0.33",
+  m1_amount_at_risk:"180000"};
+
+function ScoreOne(){
+  const [f,setF]=useState(LAKSHMI),[res,setRes]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState(null);
+  const run=async()=>{ setBusy(true);setErr(null);
+    try{ const {customer_id, ...rest}=f;
+      setRes(await api("/predict",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({customer_id:customer_id||f.customer_name||"demo",inputs:coerce(rest)})})); }
+    catch(e){ setErr(e.message); } setBusy(false); };
+  return <div>
+    <h3>Score one customer</h3>
+    <p class="sub">The full /predict response — recovery odds, band, expected value, and why.</p>
+    <div class="card">
+      <div class="grid" style={{gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))"}}>
+        {ONE_FIELDS.map(x=><div key={x.key}><label>{x.label}</label>
+          <input value={f[x.key]||""} onChange={e=>setF({...f,[x.key]:e.target.value})}/></div>)}
+      </div>
+      <div class="row" style={{marginTop:14}}>
+        <button class="btn" disabled={busy} onClick={run}>{busy?"Scoring…":"Score customer"}</button>
+        <button class="btn ghost" onClick={()=>{setF(LAKSHMI);setRes(null);}}>Reset</button>
+      </div>
+      {err && <div class="err">⚠ {err}</div>}
+    </div>
+    {res && <OneResult d={res}/>}
+  </div>;
+}
+function OneResult({d}){
+  const ecv=d.expectedCollectibleValue||{};
+  return <div class="card" style={{marginTop:16}}>
+    <div class="row" style={{justifyContent:"space-between",alignItems:"flex-start"}}>
+      <div>
+        <div class="muted" style={{fontSize:".8rem"}}>recovery chance</div>
+        <div class="big">{pct(d.recoveryProbability)} <span class={"pill "+d.band}>{d.band}</span></div>
+        <div class="muted" style={{fontSize:".85rem",marginTop:4}}>{d.nextStep}</div>
+      </div>
+      <div style={{textAlign:"right"}}>
+        <div class="muted" style={{fontSize:".8rem"}}>expected value (ECV)</div>
+        <div class="big">{rupee(ecv.ecv)}</div>
+        <div class="muted" style={{fontSize:".8rem"}}>{ecv.lane} lane · {ecv.amountBaseField} {rupee(ecv.amountBase)}</div>
+      </div>
+    </div>
+    <div style={{marginTop:16}}><div class="eyebrow" style={{marginBottom:6}}>Why — top signals</div>
+      {(()=>{ const rs=d.reasons||[]; const val=r=>(r.contribution!=null?r.contribution:(r.shap!=null?r.shap:0));
+        const mx=Math.max(0.0001,...rs.map(r=>Math.abs(val(r))));
+        return rs.map((r,i)=>{ const c=val(r); const up=r.effect?/rais|toward/i.test(r.effect):c>=0;
+          return <div class="reason" key={i}>
+            <span>{r.label}</span>
+            <div class="rbar"><span style={{width:Math.max(3,Math.abs(c)/mx*100)+"%",background:up?"var(--good)":"var(--crit)"}}></span></div>
+            <span class={up?"up":"down"}>{up?"↑ helps":"↓ hurts"}</span>
+          </div>; });
+      })()}
+    </div>
+    <div class="row" style={{marginTop:14,gap:24}}>
+      <div><div class="eyebrow">Contact</div>
+        <div style={{fontSize:".85rem",marginTop:4}}>{d.contact?.customerName} · {d.contact?.mobile}</div>
+        <div class="muted" style={{fontSize:".8rem",maxWidth:380}}>{d.contact?.address}</div></div>
+      <div><div class="eyebrow">Location</div>
+        <div style={{fontSize:".85rem",marginTop:4}}>{d.location?.state} · {d.location?.district} · {d.location?.pin}</div>
+        <div class="muted" style={{fontSize:".8rem"}}>placed via <b>{d.location?.coordSource||"—"}</b> · ±{d.location?.geoUncertaintyKm} km · {d.location?.sequenceTrust}</div>
+        {d.location?.bestLat!=null && <div class="muted mono" style={{fontSize:".78rem"}}>{(+d.location.bestLat).toFixed(4)}, {(+d.location.bestLon).toFixed(4)}</div>}
+      </div>
+      <div><div class="eyebrow">Model</div>
+        <div style={{fontSize:".85rem",marginTop:4,maxWidth:260}}>{d.model?.name}</div>
+        <div class="muted" style={{fontSize:".8rem"}}>{d.model?.featuresUsed} features · {d.model?.kind}</div></div>
+    </div>
+    {d.location?.bestLat!=null && <RouteMap points={[{lat:+d.location.bestLat,lon:+d.location.bestLon,seq:1,label:d.contact?.customerName,sub:"placed via "+(d.location.coordSource||"")}]}/>}
+  </div>;
+}
+
+// a collector's day in Saran. The first THREE share pincode 841301 but live in DIFFERENT villages,
+// so the map now places them apart (from the address village, not just the pincode). Two more in
+// nearby pincodes. The 'Address (village)' is what drives the finer location.
+// Road-connected Delhi/NCR + western-UP city customers (dense roads, no unbridged river) so every
+// leg road-routes with Valhalla — a clean "real roads" demo.
+const PRESET = [
+  {customer_name:"Ramesh Gupta",state:"Delhi",district:"New Delhi",pin:"110001",address_raw:"Connaught Place, New Delhi 110001",dpd_bucket_est:"90+",days_since_last_payment:"120",arrears_est:"85000",emi_total:"9000",cibil_score:"610"},
+  {customer_name:"Sunil Verma",state:"Delhi",district:"Central Delhi",pin:"110005",address_raw:"Karol Bagh, New Delhi 110005",dpd_bucket_est:"31-60",days_since_last_payment:"20",arrears_est:"8000",emi_total:"4000",cibil_score:"740"},
+  {customer_name:"Anita Sharma",state:"Uttar Pradesh",district:"Gautam Buddha Nagar",pin:"201301",address_raw:"Sector 18, Noida 201301",dpd_bucket_est:"61-89",days_since_last_payment:"70",arrears_est:"42000",emi_total:"8000",cibil_score:"660"},
+  {customer_name:"Vijay Singh",state:"Uttar Pradesh",district:"Ghaziabad",pin:"201001",address_raw:"Navyug Market, Ghaziabad 201001",dpd_bucket_est:"90+",days_since_last_payment:"150",arrears_est:"26000",emi_total:"6000",cibil_score:"630"},
+  {customer_name:"Pooja Rani",state:"Uttar Pradesh",district:"Gautam Buddha Nagar",pin:"201309",address_raw:"Sector 62, Noida 201309",dpd_bucket_est:"current",days_since_last_payment:"8",arrears_est:"5000",emi_total:"4000",cibil_score:"780"},
+];
+const MCOLS=[["customer_name","Name"],["pin","Pincode"],["address_raw","Address (village)"],
+  ["dpd_bucket_est","DPD bucket"],["arrears_est","Arrears"],["emi_total","EMI"]];
+function ScoreMany(){
+  const [rows,setRows]=useState(PRESET),[res,setRes]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState(null);
+  const upd=(i,k,v)=>{ const r=[...rows]; r[i]={...r[i],[k]:v}; setRows(r); };
+  const run=async()=>{ setBusy(true);setErr(null);
+    try{ const body={route:true,customers:rows.map((r,i)=>({customer_id:r.customer_name||("row"+i),inputs:coerce(r)}))};
+      setRes(await api("/predict/batch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})); }
+    catch(e){ setErr(e.message); } setBusy(false); };
+  return <div>
+    <h3>A collector's day → prioritise &amp; route</h3>
+    <p class="sub">/predict/batch (route on): a day's customers across several pincodes — each scored, ranked by value (ECV), then sequenced into a drive route you can see on the map below.</p>
+    <div class="card">
+      <div class="tablewrap"><table><thead><tr>{MCOLS.map(c=><th key={c[0]}>{c[1]}</th>)}<th></th></tr></thead>
+        <tbody>{rows.map((r,i)=><tr key={i}>
+          {MCOLS.map(c=><td key={c[0]}><input value={r[c[0]]||""} onChange={e=>upd(i,c[0],e.target.value)} style={{minWidth:c[0]=="customer_name"?110:80}}/></td>)}
+          <td><button class="x" onClick={()=>setRows(rows.filter((_,j)=>j!=i))}>✕</button></td>
+        </tr>)}</tbody></table></div>
+      <div class="row" style={{marginTop:12}}>
+        <button class="btn" disabled={busy} onClick={run}>{busy?"Working…":"Score & route"}</button>
+        <button class="btn ghost" onClick={()=>setRows([...rows,{customer_name:"",state:"Delhi",district:"New Delhi",pin:"110001",address_raw:"Connaught Place, New Delhi 110001",dpd_bucket_est:"90+",days_since_last_payment:"90",arrears_est:"10000",emi_total:"5000",cibil_score:"650"}])}>+ Add customer</button>
+        <button class="btn ghost" onClick={()=>{setRows(PRESET);setRes(null);}}>Reset</button>
+      </div>
+      {err && <div class="err">⚠ {err}</div>}
+    </div>
+    {res && <ManyResult d={res}/>}
+  </div>;
+}
+function ManyResult({d}){
+  return <div style={{marginTop:16}}>
+    <div class="note">Routing: <b>{d.routing?.routable}</b> routable · <b>{d.routing?.stops}</b> stops · {d.routing?.travel_min} min ride.
+      &nbsp; <b>priorityRank</b> = value order · <b>stop</b> = geographic order.</div>
+    <div class="tablewrap"><table><thead><tr>
+      <th>Priority</th><th>Customer</th><th>Band</th><th>Chance</th><th>ECV</th><th>Route stop</th><th>ETA</th><th>Placed via</th></tr></thead>
+      <tbody>{d.customers.map((c,i)=><tr key={i}>
+        <td><b>#{c.priorityRank}</b></td>
+        <td>{c.contact?.customerName}</td>
+        <td><span class={"pill "+c.band}>{c.band}</span></td>
+        <td class="mono">{pct(c.recoveryProbability)}</td>
+        <td class="mono"><b>{rupee(c.expectedCollectibleValue?.ecv)}</b></td>
+        <td>{c.visitRoute?.stopSequence? <span class="seqnum">{c.visitRoute.stopSequence}</span> : <span class="muted">—</span>}</td>
+        <td class="mono">{c.visitRoute?.etaMin!=null? c.visitRoute.etaMin+" min":"—"}</td>
+        <td class="muted" style={{fontSize:".78rem"}}>{c.visitRoute?.coordSource}</td>
+      </tr>)}</tbody></table></div>
+    <RouteMap points={d.customers.filter(c=>c.visitRoute?.stopSequence).map(c=>({
+      lat:c.visitRoute.lat,lon:c.visitRoute.lon,seq:c.visitRoute.stopSequence,
+      label:c.contact?.customerName,sub:"ECV "+rupee(c.expectedCollectibleValue?.ecv)+" · eta "+c.visitRoute.etaMin+" min"}))}/>
+    <div class="note">The line is the drive order (nearest-first). Markers now sit on the <b>village from the address</b> (finer than the pincode) — so even same-pincode customers in different villages are placed apart. Check the <b>Placed via</b> column: <span class="mono">village:*</span> vs <span class="mono">pin-centroid</span>.</div>
+  </div>;
+}
+
+function DayPlan(){
+  const [t,setT]=useState("collector:285"),[res,setRes]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState(null);
+  const run=async()=>{ setBusy(true);setErr(null);
+    try{ setRes(await api("/me?territory="+encodeURIComponent(t))); }catch(e){ setErr(e.message); } setBusy(false); };
+  useEffect(()=>{ run(); },[]);
+  const stops=(res?.plan||[]).filter(s=>s.stop_sequence).sort((a,b)=>a.stop_sequence-b.stop_sequence);
+  const held=(res?.plan||[]).filter(s=>/last visit/i.test(s.skip_reason||""));
+  return <div>
+    <h3>Collector day-plan (the live route)</h3>
+    <p class="sub">/me?territory= — the nightly plan for one <b>collector</b>, scored by the point-in-time model (0.851) and road-sequenced by Valhalla. Already-paid / moved cases are held out (verify, don't re-visit).</p>
+    <div class="card">
+      <div class="row"><input style={{maxWidth:320}} value={t} onChange={e=>setT(e.target.value)} placeholder="collector:<id>  or  state|district|pin"/>
+        <button class="btn" disabled={busy} onClick={run}>{busy?"Loading…":"Load plan"}</button>
+        <span class="muted" style={{fontSize:".82rem"}}>e.g. collector:260 (spread-out) · collector:285 · or Bihar|Saran|841301</span></div>
+      {err && <div class="err">⚠ {err}</div>}
+    </div>
+    {res && stops.length===0 && <div class="card" style={{marginTop:14}}><div class="muted">No routed stops for <b>{t}</b>. Enter a <b>collector id</b> like <span class="mono">collector:105</span> or a geography like <span class="mono">Bihar|Saran|841301</span> — free text such as "bihar" won't match a territory.</div></div>}
+    {res && stops.length>0 && <div class="note">{stops.length} stops in the route{held.length?<span> · <b>{held.length}</b> held (last visit: already-paid / moved → verify)</span>:null}.</div>}
+    {res && stops.length>0 && <div class="tablewrap">
+      <table><thead><tr><th>#</th><th>Customer</th><th>Collector</th><th>Band</th><th>Chance</th><th>ECV</th><th>ETA</th><th>Last visit</th><th>Address</th></tr></thead>
+      <tbody>{stops.map((s,i)=><tr key={i}>
+        <td><span class="seqnum">{s.stop_sequence}</span></td>
+        <td>{s.customer_name}</td>
+        <td class="mono" style={{fontSize:".8rem"}}>{s.collector_id||"—"}</td>
+        <td><span class={"pill "+s.band}>{s.band}</span></td>
+        <td class="mono">{pct(s.recovery_probability)}</td>
+        <td class="mono"><b>{rupee(s.ecv)}</b></td>
+        <td class="mono">{s.eta_min} min</td>
+        <td class="muted" style={{fontSize:".76rem"}}>{s.last_disposition||"—"}</td>
+        <td class="muted" style={{fontSize:".76rem",maxWidth:280}}>{s.address}</td>
+      </tr>)}</tbody></table></div>}
+    {res && stops.length>0 && <RouteMap points={stops.map(s=>({lat:+s.best_lat,lon:+s.best_lon,seq:s.stop_sequence,label:s.customer_name,sub:"ECV "+rupee(s.ecv)+" · eta "+s.eta_min+" min"}))}/>}
+    {res && stops.length>0 && <div class="note">Ranked by ECV, road-sequenced where coordinates allow. Customers in the <b>same pincode share one centroid</b> (±km), so they're <b>fanned out on the map</b> to be visible — the exact door order needs visit GPS. Held cases are excluded from the route.</div>}
+  </div>;
+}
+
+function ModelCard(){
+  const [d,setD]=useState(null),[e,setE]=useState(null);
+  useEffect(()=>{ fetch("/api/ai/models/visit").then(r=>r.json()).then(setD).catch(x=>setE(String(x))); },[]);
+  if(e) return <div class="err">⚠ {e}</div>;
+  if(!d) return <div class="muted">loading…</div>;
+  const mt=d.metrics||{};
+  return <div>
+    <h3>Recovery model card</h3>
+    <p class="sub">What scores each visit — the live model, its real-data metrics, and the full model ladder.</p>
+    <div class="card">
+      <div class="row" style={{justifyContent:"space-between",alignItems:"flex-start"}}>
+        <div><div class="eyebrow">Live scorer</div><div style={{fontSize:"1.3rem",fontWeight:700}}>{d.scorer_kind}</div>
+          <div class="muted" style={{fontSize:".82rem",maxWidth:480,marginTop:4}}>{d.learner}</div></div>
+        <div style={{textAlign:"right"}}><div class="eyebrow">Cross-val AUC</div>
+          <div class="big">{mt.cv_auc??"—"}</div>
+          <div class="muted" style={{fontSize:".8rem"}}>PR-AUC {mt.cv_pr_auc??"—"} · lift {mt.cv_top_decile_lift??"—"}×</div></div>
+      </div>
+      <div class="note">{d.n_features} features · source: {d.feature_source||"Model-1 point-in-time"} · base recovery {mt.base_recovery_rate!=null?pct(mt.base_recovery_rate):"—"}</div>
+    </div>
+    <div class="card" style={{marginTop:14}}>
+      <div class="eyebrow" style={{marginBottom:8}}>Model ladder</div>
+      <div class="tablewrap"><table><thead><tr><th>Model</th><th>What it uses</th><th>AUC</th><th></th></tr></thead>
+      <tbody>{(d.ladder||[]).map((m,i)=><tr key={i}>
+        <td class="mono">{m.name}</td><td class="muted" style={{fontSize:".83rem"}}>{m.desc}</td>
+        <td class="mono"><b>{m.auc}</b></td>
+        <td>{m.name===d.scorer_kind? <span class="pill High">LIVE</span>:null}</td>
+      </tr>)}</tbody></table></div>
+    </div>
+    {d.band_recovery_rates && <div class="card" style={{marginTop:14}}>
+      <div class="eyebrow" style={{marginBottom:8}}>Real recovery by band (held-out)</div>
+      <div class="row">{Object.entries(d.band_recovery_rates).map(([b,v])=>
+        <div key={b} style={{minWidth:120}}><span class={"pill "+b}>{b}</span>
+          <div class="big" style={{fontSize:"1.4rem",marginTop:4}}>{pct(v.recovery_rate)}</div>
+          <div class="muted" style={{fontSize:".76rem"}}>{v.n} visits</div></div>)}</div>
+    </div>}
+    <div class="note" style={{marginTop:12}}>{d.label_note}{d.leakage_controls? " · leakage controls: "+d.leakage_controls:""}</div>
+  </div>;
+}
+
+function App(){
+  const [tab,setTab]=useState("one");
+  const tabs=[["one","Score one"],["many","Score many → route"],["plan","Day-plan route"],["card","Model card"]];
+  const el=document.getElementById("tabs");
+  useEffect(()=>{ if(!el) return; },[]);
+  return <div>
+    <Chips/>
+    <div class="tabs">{tabs.map(t=><div key={t[0]} class={"tab"+(tab==t[0]?" on":"")} onClick={()=>setTab(t[0])}>{t[1]}</div>)}</div>
+    {tab=="one" && <ScoreOne/>}
+    {tab=="many" && <ScoreMany/>}
+    {tab=="plan" && <DayPlan/>}
+    {tab=="card" && <ModelCard/>}
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("view")).render(<App/>);
+</script>
+</body>
+</html>

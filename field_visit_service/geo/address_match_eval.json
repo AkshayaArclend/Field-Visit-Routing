@@ -1,0 +1,70 @@
+{
+  "eval_customers": 1000,
+  "states": [
+    "uttar pradesh",
+    "bihar"
+  ],
+  "reference": "pincode/post-office point (hidden from the methods)",
+  "noise_level": 0.12,
+  "conditions": {
+    "clean": {
+      "exact": {
+        "coverage": 0.992,
+        "median_err_km": 14.8,
+        "within_10km": 0.438,
+        "within_25km": 0.591,
+        "within_50km": 0.809
+      },
+      "fuzzy": {
+        "coverage": 0.999,
+        "median_err_km": 13.0,
+        "within_10km": 0.45,
+        "within_25km": 0.605,
+        "within_50km": 0.824
+      },
+      "embed": {
+        "coverage": 1.0,
+        "median_err_km": 13.6,
+        "within_10km": 0.441,
+        "within_25km": 0.599,
+        "within_50km": 0.827
+      }
+    },
+    "noisy_typos": {
+      "exact": {
+        "coverage": 0.862,
+        "median_err_km": 23.2,
+        "within_10km": 0.369,
+        "within_25km": 0.507,
+        "within_50km": 0.717
+      },
+      "fuzzy": {
+        "coverage": 0.984,
+        "median_err_km": 19.2,
+        "within_10km": 0.405,
+        "within_25km": 0.555,
+        "within_50km": 0.766
+      },
+      "embed": {
+        "coverage": 0.999,
+        "median_err_km": 20.6,
+        "within_10km": 0.39,
+        "within_25km": 0.546,
+        "within_50km": 0.778
+      }
+    }
+  },
+  "hard_rows_geo_none": {
+    "n": 1,
+    "resolved": {
+      "exact": 1,
+      "fuzzy": 1,
+      "embed": 1
+    },
+    "resolved_pct": {
+      "exact": 1.0,
+      "fuzzy": 1.0,
+      "embed": 1.0
+    }
+  }
+}

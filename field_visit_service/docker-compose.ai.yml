@@ -1,0 +1,55 @@
+# Model 4 (F19) visit-plan-service against the consolidated ai_scoring DB.
+# API reads with the read-only ai_reader role; the nightly job writes with ai_model.
+#   docker compose -f docker-compose.ai.yml up --build
+services:
+  visit-plan-service:
+    build: .
+    image: visit-plan-service:1.0.0
+    ports:
+      - "8111:8111"
+    environment:
+      MODEL4_STORE: postgres
+      MODEL4_PG_DSN: "postgresql://ai_reader:ai_reader_local@host.docker.internal:5433/ai_scoring"
+      MODEL4_PG_SCHEMA: ai_routing
+      MODEL4_SCORER: pointintime      # production scorer (AUC 0.854, Model-1 feed); scorecard fallback
+      MODEL4_PORT: "8111"
+      # --- external geo engines (geo-backend laptop 192.168.1.11:8002/8080) ---
+      # Docker Desktop/WSL2 containers can reach the HOST but NOT other LAN devices, so the container
+      # cannot hit 192.168.1.11 directly (it would just time out). Two ways to enable the engines here:
+      #   (a) PROD / same-network: uncomment the direct URLs below.
+      #   (b) THIS split-laptop dev: run the host port-proxy (scratchpad\m4_portproxy.ps1, as admin),
+      #       then use the host.docker.internal relay URLs below. Leaving them unset = fast offline
+      #       fallback (gazetteer + haversine); the nightly road-routed plans come from the host run.
+      # MODEL4_VALHALLA_URL: "http://192.168.1.11:8002"
+      # MODEL4_GEOCODER_URL: "http://192.168.1.11:8080"
+      # MODEL4_VALHALLA_URL: "http://host.docker.internal:18002"   # via host port-proxy
+      # MODEL4_GEOCODER_URL: "http://host.docker.internal:18080"   # via host port-proxy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # one-shot nightly plan build (writes with ai_model, then promotes live)
+  nightly-plan:
+    build: .
+    image: visit-plan-service:1.0.0
+    profiles: ["jobs"]
+    environment:
+      MODEL4_STORE: postgres
+      MODEL4_PG_DSN: "postgresql://ai_model:ai_model_local@host.docker.internal:5433/ai_scoring"
+      MODEL4_PG_SCHEMA: ai_routing
+      MODEL4_SCORER: pointintime
+      MODEL4_SOURCE: postgres
+      MODEL4_REPLICA_DSN: "postgresql://ai_model:ai_model_local@host.docker.internal:5433/replica_collections"
+      MODEL4_REPLICA_SCHEMA: public
+      MODEL4_REPLICA_TABLE: field_visit_customers
+      MODEL4_ROUTE: "on"                                # build road-optimised routes via Valhalla
+      # --- external geo engines (see the note on the API service above) ---
+      # In THIS split-laptop dev, run the nightly ON THE HOST to reach the engines directly, e.g.:
+      #   MODEL4_VALHALLA_URL=http://192.168.1.11:8002 MODEL4_GEOCODER_URL=http://192.168.1.11:8080 \
+      #   MODEL4_SCORER=pointintime MODEL4_STORE=postgres ... python -m jobs.nightly_scoring
+      # (In prod / same network, uncomment the direct URLs here and run the containerized job.)
+      # MODEL4_VALHALLA_URL: "http://192.168.1.11:8002"
+      # MODEL4_GEOCODER_URL: "http://192.168.1.11:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["python", "-m", "jobs.nightly_scoring"]

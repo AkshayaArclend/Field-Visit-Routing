@@ -1,0 +1,121 @@
+{
+  "label_source": "visit_log",
+  "rows_eligible": 6283,
+  "base_rate": 0.4145,
+  "noise_ceiling_auc": null,
+  "n_features": 34,
+  "features": [
+    "dpd_est_max",
+    "days_since_last_payment",
+    "emi_total",
+    "principal_outstanding",
+    "total_outstanding",
+    "penalty_outstanding",
+    "arrears_est",
+    "loans_total",
+    "loans_active",
+    "loans_npa",
+    "promises_made",
+    "promises_kept",
+    "promise_kept_rate",
+    "cibil_score",
+    "bureau_total_lenders",
+    "bureau_total_dpd",
+    "bureau_total_arrears",
+    "bureau_other_lender_outstanding",
+    "customers_at_same_address",
+    "m1_probability_max",
+    "m1_amount_at_risk",
+    "geo_uncertainty_km",
+    "is_npa",
+    "mobile_valid",
+    "pin_valid",
+    "has_other_address",
+    "matured_with_balance",
+    "principal_ratio",
+    "penalty_ratio",
+    "dpd_bucket_est",
+    "state",
+    "geo_level",
+    "m1_band_worst",
+    "loan_book"
+  ],
+  "categorical": [
+    "dpd_bucket_est",
+    "state",
+    "geo_level",
+    "m1_band_worst",
+    "loan_book"
+  ],
+  "split_sizes": {
+    "train": 3769,
+    "valid": 1257,
+    "test": 1257
+  },
+  "results": [
+    {
+      "model": "logreg",
+      "auc": 0.6231,
+      "pr_auc": 0.5059,
+      "brier": 0.2322,
+      "logloss": 0.6614,
+      "top_decile_lift": 1.22,
+      "top_decile_rate": 0.504
+    },
+    {
+      "model": "random_forest",
+      "auc": 0.6235,
+      "pr_auc": 0.5084,
+      "brier": 0.2321,
+      "logloss": 0.6561,
+      "top_decile_lift": 1.31,
+      "top_decile_rate": 0.544
+    },
+    {
+      "model": "hist_gbm",
+      "auc": 0.6047,
+      "pr_auc": 0.4912,
+      "brier": 0.2343,
+      "logloss": 0.6606,
+      "top_decile_lift": 1.29,
+      "top_decile_rate": 0.536
+    },
+    {
+      "model": "lightgbm",
+      "auc": 0.6048,
+      "pr_auc": 0.4893,
+      "brier": 0.2347,
+      "logloss": 0.6616,
+      "top_decile_lift": 1.24,
+      "top_decile_rate": 0.512
+    },
+    {
+      "model": "xgboost",
+      "auc": 0.6202,
+      "pr_auc": 0.5085,
+      "brier": 0.2334,
+      "logloss": 0.6589,
+      "top_decile_lift": 1.35,
+      "top_decile_rate": 0.56
+    },
+    {
+      "model": "catboost",
+      "auc": 0.6311,
+      "pr_auc": 0.5185,
+      "brier": 0.2376,
+      "logloss": 0.668,
+      "top_decile_lift": 1.37,
+      "top_decile_rate": 0.568
+    },
+    {
+      "model": "ensemble_catboost+xgboost",
+      "auc": 0.6276,
+      "pr_auc": 0.5165,
+      "brier": 0.2345,
+      "logloss": 0.6615,
+      "top_decile_lift": 1.35,
+      "top_decile_rate": 0.56
+    }
+  ],
+  "winner": "catboost"
+}
